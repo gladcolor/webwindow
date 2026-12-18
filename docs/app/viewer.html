@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlideFrame</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+  <!-- Live page -->
+  <div id="stage" hidden>
+    <div id="clip">
+      <iframe id="frame" title="Embedded web page"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads"
+        allow="autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+
+  <!-- Edit-mode toolbar -->
+  <div id="toolbar" hidden>
+    <button id="btnSettings" type="button" title="Settings">⚙ Settings</button>
+    <button id="btnReload" type="button" title="Reload page">⟳</button>
+    <button id="btnOpen" type="button" title="Open in browser">↗</button>
+    <span id="dimLabel"></span>
+  </div>
+
+  <!-- Settings panel -->
+  <form id="settings" hidden novalidate>
+    <h1>SlideFrame</h1>
+
+    <label for="url">Web address</label>
+    <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="https://example.com" autocomplete="url" />
+
+    <fieldset>
+      <legend>Page size (virtual browser window)</legend>
+      <select id="preset">
+        <option value="auto">Auto — match the box on the slide</option>
+        <option value="1920x1080">Desktop 1920 × 1080</option>
+        <option value="1600x900">Desktop 1600 × 900</option>
+        <option value="1366x768">Laptop 1366 × 768</option>
+        <option value="1280x720">HD 1280 × 720</option>
+        <option value="1024x768">Tablet landscape 1024 × 768</option>
+        <option value="768x1024">Tablet portrait 768 × 1024</option>
+        <option value="390x844">Phone 390 × 844</option>
+        <option value="custom">Custom…</option>
+      </select>
+      <div class="row" id="customDims">
+        <label>Width <input id="vw" type="number" min="200" max="7680" step="10" /></label>
+        <label>Height <input id="vh" type="number" min="200" max="7680" step="10" /></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fit on slide</legend>
+      <select id="fit">
+        <option value="contain">Fit whole page (letterbox)</option>
+        <option value="width">Fit width</option>
+        <option value="cover">Fill box (crop edges)</option>
+        <option value="zoom">Fixed zoom</option>
+      </select>
+      <label id="zoomRow">Zoom <input id="zoom" type="range" min="10" max="300" step="5" /> <output id="zoomOut"></output></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Show region (offset from top-left, px)</legend>
+      <div class="row">
+        <label>Left <input id="ox" type="number" min="0" max="20000" step="10" /></label>
+        <label>Top <input id="oy" type="number" min="0" max="20000" step="10" /></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Behavior</legend>
+      <label class="check"><input id="interactive" type="checkbox" /> Allow clicking/scrolling the page in slideshow</label>
+      <label>Auto-refresh every
+        <select id="refresh">
+          <option value="0">Never</option>
+          <option value="10">10 s</option>
+          <option value="30">30 s</option>
+          <option value="60">1 min</option>
+          <option value="300">5 min</option>
+          <option value="900">15 min</option>
+        </select>
+      </label>
+      <label>Background <input id="bg" type="color" /></label>
+    </fieldset>
+
+    <div class="actions">
+      <button id="btnCancel" type="button">Cancel</button>
+      <button id="btnApply" type="submit" class="primary">Apply</button>
+    </div>
+    <p class="note">Only https:// pages can be shown. Sites that forbid embedding cannot be displayed by any add-in.</p>
+  </form>
+
+  <script src="viewer.js"></script>
+</body>
+</html>
