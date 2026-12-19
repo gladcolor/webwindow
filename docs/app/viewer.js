@@ -4,7 +4,7 @@
 
   const DEFAULTS = {
     url: "",
-    preset: "1280x720",
+    preset: "screen", // lay the page out like a maximized browser on this screen
     vw: 1280,
     vh: 720,
     fit: "contain",
@@ -77,11 +77,14 @@
    */
   function virtualSize(W, H) {
     const t = textFactor();
+    const m = /^(\d+)x(\d+)$/.exec(cfg.preset || "");
     const base = cfg.preset === "auto"
       ? { vw: W, vh: H }
       : cfg.preset === "screen"
         ? { vw: screen.width || 1920, vh: screen.height || 1080 } // same as a maximized browser
-        : { vw: clamp(+cfg.vw || 1280, 200, 7680), vh: clamp(+cfg.vh || 720, 200, 7680) };
+        : m
+          ? { vw: +m[1], vh: +m[2] }
+          : { vw: clamp(+cfg.vw || 1280, 200, 7680), vh: clamp(+cfg.vh || 720, 200, 7680) };
     return { vw: Math.max(200, Math.round(base.vw / t)), vh: Math.max(200, Math.round(base.vh / t)) };
   }
 
@@ -127,11 +130,13 @@
 
     Object.assign(el.clip.style, { left: cx + "px", top: cy + "px", width: cw + "px", height: ch + "px" });
     // Iframe keeps the chosen layout width; it is made taller so content below the top offset is rendered.
-    Object.assign(el.frame.style, {
+    // Applies to every iframe in the clip, including one that is loading in the background during a refresh.
+    const frameStyle = {
       width: vw + "px",
       height: vh + oy + "px",
       transform: `translate(${dx}px, ${dy}px) scale(${s}) translate(${-ox}px, ${-oy}px)`,
-    });
+    };
+    el.clip.querySelectorAll("iframe").forEach((f) => Object.assign(f.style, frameStyle));
 
     el.dimLabel.textContent = `Page ${vw}×${vh} · ${Math.round(s * 100)}%` + (t !== 1 ? ` · Text ${Math.round(t * 100)}%` : "");
   }
@@ -144,9 +149,14 @@
     const hasUrl = !!cfg.url;
     el.stage.hidden = !hasUrl;
     el.toolbar.hidden = !hasUrl || view !== "edit";
-    if (!hasUrl) { openSettings(); return; }
+    if (!hasUrl) {
+      // Never show the settings form to the audience during a slideshow.
+      if (view === "edit") openSettings(); else closeSettings();
+      return;
+    }
 
     if (reloadFrame || el.frame.dataset.src !== cfg.url) {
+      if (pending) { pending.remove(); pending = null; } // drop a background refresh of the old address
       el.frame.dataset.src = cfg.url;
       el.frame.src = cfg.url;
     }
@@ -154,16 +164,41 @@
     scheduleRefresh();
   }
 
-  function reload() {
+  /**
+   * Reload without a white flash: load the page again in a hidden iframe on top of the
+   * current one, and swap them shortly after it has loaded (or after 20 s, whichever is first).
+   */
+  let pending = null;
+  function reload(auto) {
     if (!cfg.url) return;
-    el.frame.src = "about:blank";
-    requestAnimationFrame(() => { el.frame.src = cfg.url; });
+    if (pending && auto === true) return; // a slow page is still loading: let it finish instead of restarting
+    if (pending) pending.remove();
+    const next = el.frame.cloneNode(false);
+    next.removeAttribute("id");
+    next.style.visibility = "hidden";
+    el.clip.appendChild(next);
+    pending = next;
+
+    let done = false;
+    const swap = () => {
+      if (done || pending !== next) return;
+      done = true;
+      pending = null;
+      next.style.visibility = "";
+      el.frame.remove();
+      next.id = "frame";
+      el.frame = next;
+    };
+    // Maps and charts keep drawing after "load"; give them a moment before showing the new copy.
+    next.addEventListener("load", () => setTimeout(swap, 2500), { once: true });
+    setTimeout(swap, 20000);
+    next.src = cfg.url;
   }
 
   function scheduleRefresh() {
     clearInterval(refreshTimer);
     const sec = +cfg.refresh || 0;
-    if (sec > 0) refreshTimer = setInterval(reload, sec * 1000);
+    if (sec > 0) refreshTimer = setInterval(() => reload(true), sec * 1000);
   }
 
   /* ---------------- Settings form ---------------- */
@@ -252,7 +287,7 @@
     $("btnCancel").addEventListener("click", () => { if (cfg.url) closeSettings(); });
     el.url.addEventListener("input", () => el.url.setCustomValidity(""));
     $("btnSettings").addEventListener("click", openSettings);
-    $("btnReload").addEventListener("click", reload);
+    $("btnReload").addEventListener("click", () => reload(false));
     $("btnOpen").addEventListener("click", openExternal);
     $("btnTextDown").addEventListener("click", () => stepText(-1));
     $("btnTextUp").addEventListener("click", () => stepText(1));
