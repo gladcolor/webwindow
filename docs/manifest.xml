@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="ContentApp">
+  <Id>854c4e31-df85-4513-87f8-c397f2267955</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>WebWindow</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="WebWindow – Live Web Pages with Zoom &amp; Fit" />
+  <Description DefaultValue="Show a live web page on a slide. Choose the page size (desktop, tablet, phone or custom), fit or zoom it, show a specific region, and auto-refresh during your slideshow." />
+  <IconUrl DefaultValue="https://gladcolor.github.io/webwindow/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://gladcolor.github.io/webwindow/assets/icon-64.png" />
+  <SupportUrl DefaultValue="https://gladcolor.github.io/webwindow/support.html" />
+  <AppDomains>
+    <AppDomain>https://gladcolor.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://gladcolor.github.io/webwindow/app/viewer.html" />
+    <RequestedWidth>640</RequestedWidth>
+    <RequestedHeight>360</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>Restricted</Permissions>
+  <AllowSnapshot>true</AllowSnapshot>
+</OfficeApp>
