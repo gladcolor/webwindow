@@ -1,4 +1,4 @@
-# SlideFrame – Live Web Page for PowerPoint
+# WebWindow – Live Web Pages for PowerPoint
 
 PowerPoint **content add-in** that shows a live web page on a slide, with control over
 page size (desktop / tablet / phone / custom), fit or zoom, the visible region, and auto-refresh.
@@ -12,8 +12,8 @@ docs/                 Static site served over HTTPS (GitHub Pages: branch main, 
 ```
 
 ## Deploy
-1. Push this folder to a GitHub repo named `slideframe`; enable Pages (main, `/docs`).
-2. Host: https://gladcolor.github.io/slideframe/
+1. Push this folder to a GitHub repo named `webwindow`; enable Pages (main, `/docs`).
+2. Host: https://gladcolor.github.io/webwindow/
 
 ## Test in PowerPoint
 - **Web:** PowerPoint for the web ▸ Insert ▸ Add-ins ▸ Upload My Add-in ▸ `manifest.xml`.

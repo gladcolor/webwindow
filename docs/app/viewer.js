@@ -1,4 +1,4 @@
-/* SlideFrame — live web page on a PowerPoint slide with a controllable viewport. */
+/* WebWindow — live web page on a PowerPoint slide with a controllable viewport. */
 (function () {
   "use strict";
 
@@ -15,7 +15,7 @@
     refresh: 0,
     bg: "#ffffff",
   };
-  const KEY = "slideframe";
+  const KEY = "webwindow";
 
   const $ = (id) => document.getElementById(id);
   const el = {

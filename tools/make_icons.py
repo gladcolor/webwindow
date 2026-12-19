@@ -1,4 +1,4 @@
-"""Generate SlideFrame icons into docs/assets."""
+"""Generate WebWindow icons into docs/assets."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
