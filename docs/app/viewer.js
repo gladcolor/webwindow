@@ -4,11 +4,13 @@
 
   const DEFAULTS = {
     url: "",
-    preset: "1920x1080",
-    vw: 1920,
-    vh: 1080,
+    preset: "1280x720",
+    vw: 1280,
+    vh: 720,
     fit: "contain",
     zoom: 100,
+    text: 100, // text size %, like Ctrl +/- in a browser
+
     ox: 0,
     oy: 0,
     interactive: true,
@@ -24,7 +26,7 @@
     form: $("settings"), url: $("url"), preset: $("preset"), customDims: $("customDims"),
     vw: $("vw"), vh: $("vh"), fit: $("fit"), zoom: $("zoom"), zoomOut: $("zoomOut"),
     zoomRow: $("zoomRow"), ox: $("ox"), oy: $("oy"), interactive: $("interactive"),
-    refresh: $("refresh"), bg: $("bg"),
+    refresh: $("refresh"), bg: $("bg"), text: $("text"), textOut: $("textOut"),
   };
 
   let cfg = { ...DEFAULTS };
@@ -66,11 +68,28 @@
   }
 
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const TEXT_STEPS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300];
+  const textFactor = () => clamp(+cfg.text || 100, 25, 300) / 100;
 
-  /** Virtual browser-window size in CSS px. */
+  /**
+   * Virtual browser-window size in CSS px. Text size works like browser zoom:
+   * the page is laid out in a window 1/t as large, then drawn t times larger.
+   */
   function virtualSize(W, H) {
-    if (cfg.preset === "auto") return { vw: Math.max(200, Math.round(W)), vh: Math.max(200, Math.round(H)) };
-    return { vw: clamp(+cfg.vw || 1920, 200, 7680), vh: clamp(+cfg.vh || 1080, 200, 7680) };
+    const t = textFactor();
+    const base = cfg.preset === "auto"
+      ? { vw: W, vh: H }
+      : { vw: clamp(+cfg.vw || 1280, 200, 7680), vh: clamp(+cfg.vh || 720, 200, 7680) };
+    return { vw: Math.max(200, Math.round(base.vw / t)), vh: Math.max(200, Math.round(base.vh / t)) };
+  }
+
+  function stepText(dir) {
+    const cur = +cfg.text || 100;
+    const next = dir > 0 ? TEXT_STEPS.find((v) => v > cur) : [...TEXT_STEPS].reverse().find((v) => v < cur);
+    if (next === undefined) return;
+    cfg.text = next;
+    save();
+    layout();
   }
 
   /* ---------------- Layout ---------------- */
@@ -78,6 +97,7 @@
     if (!cfg.url) return;
     const W = window.innerWidth, H = window.innerHeight;
     const { vw, vh } = virtualSize(W, H);
+    const t = textFactor();
     const ox = clamp(+cfg.ox || 0, 0, vw - 100);
     const oy = Math.max(0, +cfg.oy || 0);
 
@@ -86,10 +106,10 @@
 
     let s;
     switch (cfg.preset === "auto" ? "auto" : cfg.fit) {
-      case "auto":  s = 1; break;
+      case "auto":  s = t; break;
       case "width": s = W / rw; break;
       case "cover": s = Math.max(W / rw, H / rh); break;
-      case "zoom":  s = clamp(+cfg.zoom || 100, 10, 300) / 100; break;
+      case "zoom":  s = (clamp(+cfg.zoom || 100, 10, 300) / 100) * t; break;
       default:      s = Math.min(W / rw, H / rh); // contain
     }
 
@@ -111,7 +131,7 @@
       transform: `translate(${dx}px, ${dy}px) scale(${s}) translate(${-ox}px, ${-oy}px)`,
     });
 
-    el.dimLabel.textContent = `${vw}×${vh} · ${Math.round(s * 100)}%`;
+    el.dimLabel.textContent = `Text ${Math.round(t * 100)}% · ${Math.round(s * 100)}%`;
   }
 
   /* ---------------- Rendering ---------------- */
@@ -151,6 +171,7 @@
     el.fit.disabled = auto;
     el.zoomRow.hidden = auto || el.fit.value !== "zoom";
     el.zoomOut.textContent = el.zoom.value + "%";
+    el.textOut.textContent = el.text.value + "%";
   }
 
   function openSettings() {
@@ -159,6 +180,7 @@
     el.vw.value = cfg.vw; el.vh.value = cfg.vh;
     el.fit.value = cfg.fit;
     el.zoom.value = cfg.zoom;
+    el.text.value = cfg.text;
     el.ox.value = cfg.ox; el.oy.value = cfg.oy;
     el.interactive.checked = cfg.interactive;
     el.refresh.value = String(cfg.refresh);
@@ -188,10 +210,11 @@
     cfg = {
       url,
       preset,
-      vw: clamp(vw || 1920, 200, 7680),
-      vh: clamp(vh || 1080, 200, 7680),
+      vw: clamp(vw || 1280, 200, 7680),
+      vh: clamp(vh || 720, 200, 7680),
       fit: el.fit.value,
       zoom: +el.zoom.value,
+      text: +el.text.value,
       ox: Math.max(0, +el.ox.value || 0),
       oy: Math.max(0, +el.oy.value || 0),
       interactive: el.interactive.checked,
@@ -229,7 +252,9 @@
     $("btnSettings").addEventListener("click", openSettings);
     $("btnReload").addEventListener("click", reload);
     $("btnOpen").addEventListener("click", openExternal);
-    [el.preset, el.fit, el.zoom].forEach((c) => c.addEventListener("input", syncFormVisibility));
+    $("btnTextDown").addEventListener("click", () => stepText(-1));
+    $("btnTextUp").addEventListener("click", () => stepText(1));
+    [el.preset, el.fit, el.zoom, el.text].forEach((c) => c.addEventListener("input", syncFormVisibility));
     window.addEventListener("resize", layout);
   }
 

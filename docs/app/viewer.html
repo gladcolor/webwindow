@@ -21,6 +21,8 @@
 
   <!-- Edit-mode toolbar -->
   <div id="toolbar" hidden>
+    <button id="btnTextDown" type="button" title="Smaller text">A−</button>
+    <button id="btnTextUp" type="button" title="Larger text">A+</button>
     <button id="btnSettings" type="button" title="Settings">⚙ Settings</button>
     <button id="btnReload" type="button" title="Reload page">⟳</button>
     <button id="btnOpen" type="button" title="Open in browser">↗</button>
@@ -38,10 +40,10 @@
       <legend>Page size (virtual browser window)</legend>
       <select id="preset">
         <option value="auto">Auto — match the box on the slide</option>
-        <option value="1920x1080">Desktop 1920 × 1080</option>
+        <option value="1920x1080">Desktop 1920 × 1080 (small text)</option>
         <option value="1600x900">Desktop 1600 × 900</option>
         <option value="1366x768">Laptop 1366 × 768</option>
-        <option value="1280x720">HD 1280 × 720</option>
+        <option value="1280x720">Standard 1280 × 720 (recommended)</option>
         <option value="1024x768">Tablet landscape 1024 × 768</option>
         <option value="768x1024">Tablet portrait 768 × 1024</option>
         <option value="390x844">Phone 390 × 844</option>
@@ -61,6 +63,7 @@
         <option value="cover">Fill box (crop edges)</option>
         <option value="zoom">Fixed zoom</option>
       </select>
+      <label>Text size <input id="text" type="range" min="50" max="300" step="5" /> <output id="textOut"></output></label>
       <label id="zoomRow">Zoom <input id="zoom" type="range" min="10" max="300" step="5" /> <output id="zoomOut"></output></label>
     </fieldset>
 
