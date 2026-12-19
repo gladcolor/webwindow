@@ -79,7 +79,9 @@
     const t = textFactor();
     const base = cfg.preset === "auto"
       ? { vw: W, vh: H }
-      : { vw: clamp(+cfg.vw || 1280, 200, 7680), vh: clamp(+cfg.vh || 720, 200, 7680) };
+      : cfg.preset === "screen"
+        ? { vw: screen.width || 1920, vh: screen.height || 1080 } // same as a maximized browser
+        : { vw: clamp(+cfg.vw || 1280, 200, 7680), vh: clamp(+cfg.vh || 720, 200, 7680) };
     return { vw: Math.max(200, Math.round(base.vw / t)), vh: Math.max(200, Math.round(base.vh / t)) };
   }
 
@@ -131,7 +133,7 @@
       transform: `translate(${dx}px, ${dy}px) scale(${s}) translate(${-ox}px, ${-oy}px)`,
     });
 
-    el.dimLabel.textContent = `Text ${Math.round(t * 100)}% · ${Math.round(s * 100)}%`;
+    el.dimLabel.textContent = `Page ${vw}×${vh} · ${Math.round(s * 100)}%` + (t !== 1 ? ` · Text ${Math.round(t * 100)}%` : "");
   }
 
   /* ---------------- Rendering ---------------- */
